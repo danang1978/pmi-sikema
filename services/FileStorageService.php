@@ -59,8 +59,7 @@ class FileStorageService
             throw new \RuntimeException('Ekstensi file .' . $ext . ' tidak diizinkan.');
         }
 
-        $finfo = new \finfo(FILEINFO_MIME_TYPE);
-        $mime = $finfo->file($tmpPath) ?: 'application/octet-stream';
+        $mime = self::detectMimeType($tmpPath, $ext);
         if (!in_array($mime, $allowedMimes, true)) {
             throw new \RuntimeException("Tipe MIME file ({$mime}) tidak diizinkan.");
         }
@@ -145,6 +144,66 @@ class FileStorageService
         $data[6] = chr((ord($data[6]) & 0x0f) | 0x40);
         $data[8] = chr((ord($data[8]) & 0x3f) | 0x80);
         return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
+    }
+
+    private static function detectMimeType(string $tmpPath, string $ext): string
+    {
+        if (class_exists(\finfo::class)) {
+            $finfo = new \finfo(FILEINFO_MIME_TYPE);
+            $detected = $finfo->file($tmpPath);
+            if (is_string($detected) && $detected !== '') {
+                return $detected;
+            }
+        }
+        if (function_exists('mime_content_type')) {
+            $detected = @mime_content_type($tmpPath);
+            if (is_string($detected) && $detected !== '') {
+                return $detected;
+            }
+        }
+        if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true) && function_exists('getimagesize')) {
+            $info = @getimagesize($tmpPath);
+            if (!empty($info['mime'])) {
+                return (string) $info['mime'];
+            }
+        }
+        if ($ext === 'pdf') {
+            $head = @file_get_contents($tmpPath, false, null, 0, 5);
+            if ($head === '%PDF-') {
+                return 'application/pdf';
+            }
+        }
+        if ($ext === 'svg') {
+            $head = strtolower((string) @file_get_contents($tmpPath, false, null, 0, 512));
+            if (str_contains($head, '<svg')) {
+                return 'image/svg+xml';
+            }
+        }
+        if ($ext === 'ico') {
+            return 'image/x-icon';
+        }
+        $head = (string) @file_get_contents($tmpPath, false, null, 0, 12);
+        if (str_starts_with($head, "PK\x03\x04")) {
+            return match ($ext) {
+                'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'zip' => 'application/zip',
+                default => 'application/zip',
+            };
+        }
+        if (str_starts_with($head, "\xD0\xCF\x11\xE0")) {
+            return match ($ext) {
+                'doc' => 'application/msword',
+                'ppt' => 'application/vnd.ms-powerpoint',
+                'xls' => 'application/vnd.ms-excel',
+                default => 'application/octet-stream',
+            };
+        }
+        if ($ext === 'mp4' && str_contains(substr($head, 4, 8), 'ftyp')) {
+            return 'video/mp4';
+        }
+        return 'application/octet-stream';
     }
 
     private static function uploadErrorMessage(int $code): string

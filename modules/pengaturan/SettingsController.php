@@ -103,7 +103,7 @@ class SettingsController extends Controller
             if (!empty($_POST['reset_logo'])) {
                 $this->upsertSetting('app_logo_path', '', 'branding', 'Path file Logo Aplikasi (PNG/JPG/SVG)');
                 $updatedKeys[] = 'app_logo_path';
-            } elseif (!empty($_FILES['app_logo_file']['tmp_name'])) {
+            } elseif (($_FILES['app_logo_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
                 $storedLogo = FileStorageService::store(
                     $_FILES['app_logo_file'],
                     'branding',
@@ -119,7 +119,7 @@ class SettingsController extends Controller
             if (!empty($_POST['reset_favicon'])) {
                 $this->upsertSetting('app_favicon_path', '', 'branding', 'Path file Favicon Aplikasi (PNG/ICO/SVG)');
                 $updatedKeys[] = 'app_favicon_path';
-            } elseif (!empty($_FILES['app_favicon_file']['tmp_name'])) {
+            } elseif (($_FILES['app_favicon_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
                 $storedFav = FileStorageService::store(
                     $_FILES['app_favicon_file'],
                     'branding',
