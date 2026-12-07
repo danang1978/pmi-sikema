@@ -19,7 +19,7 @@ $initials = mb_strtoupper(mb_substr(trim($userName), 0, 2));
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#C8102E">
   <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
-  <title><?= e($pageTitle ?? 'Portal Peserta') ?> — SIM-KEGIATAN PMI</title>
+  <title><?= e($pageTitle ?? 'Portal Peserta') ?> — <?= e(\App\Core\App::appName()) ?></title>
   <link rel="icon" href="<?= e(\App\Core\App::faviconUrl()) ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,7 +36,7 @@ $initials = mb_strtoupper(mb_substr(trim($userName), 0, 2));
       <img src="<?= e(\App\Core\App::logoUrl()) ?>" alt="PMI" width="36" height="36" class="bg-white rounded-3 p-1 shadow-sm" style="object-fit:contain; aspect-ratio:1;">
       <div class="lh-sm">
         <div class="fw-bold" style="font-size:0.95rem;">Portal Peserta</div>
-        <div class="opacity-75" style="font-size:0.7rem;">PMI Jawa Tengah</div>
+        <div class="opacity-75" style="font-size:0.7rem;"><?= e(\App\Core\App::appName()) ?></div>
       </div>
     </a>
     <div class="d-flex align-items-center gap-2">

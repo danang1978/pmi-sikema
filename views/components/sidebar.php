@@ -12,9 +12,9 @@ $ariaCurrent = function (string $prefix) use ($currentPath): string {
 <aside id="appSidebar" class="app-sidebar" aria-label="Menu Utama">
   <div class="sidebar-brand">
     <img src="<?= e(\App\Core\App::logoUrl()) ?>" alt="Logo PMI" style="object-fit:contain;">
-    <div class="lh-sm">
-      <div class="fw-bold" style="font-size:0.96rem;">SIM-KEGIATAN</div>
-      <small class="opacity-75" style="font-size:0.72rem;">PMI Prov. Jawa Tengah</small>
+    <div class="lh-sm min-w-0">
+      <div class="fw-bold text-truncate" style="font-size:0.96rem;"><?= e(\App\Core\App::appName()) ?></div>
+      <small class="opacity-75 d-block text-truncate" style="font-size:0.72rem;"><?= e(\App\Core\App::orgName()) ?></small>
     </div>
   </div>
   <nav class="sidebar-nav">

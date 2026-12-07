@@ -2,7 +2,7 @@
   <div class="hero-pmi rounded-0 text-center py-4 px-3">
     <img src="<?= e(\App\Core\App::logoUrl()) ?>" alt="PMI" width="56" height="56" class="bg-white rounded-3 p-1 mb-2 shadow-sm" style="object-fit:contain;">
     <h5 class="mb-0 fw-bold text-white">Inisialisasi Super Admin</h5>
-    <small class="opacity-90">SIM-KEGIATAN PMI Provinsi Jawa Tengah</small>
+    <small class="opacity-90"><?= e(\App\Core\App::appName()) ?> &mdash; <?= e(\App\Core\App::orgName()) ?></small>
   </div>
   <div class="card-body p-4 bg-white">
     <div class="alert alert-info border-0 small">

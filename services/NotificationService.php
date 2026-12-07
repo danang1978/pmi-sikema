@@ -72,7 +72,7 @@ class NotificationService
             return ['success' => false, 'message' => 'Alamat email tujuan tidak valid.'];
         }
 
-        $fromName = (string) App::setting('notif_email_from_name', 'SIM-KEGIATAN PMI');
+        $fromName = trim((string) App::setting('notif_email_from_name', '')) ?: App::appName();
         $fromEmail = trim((string) App::setting('notif_email_from_address', 'noreply@pmi-jateng.or.id'));
         $host = trim((string) App::setting('notif_email_smtp_host', ''));
         $port = (int) App::setting('notif_email_smtp_port', 587);

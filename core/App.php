@@ -66,6 +66,21 @@ class App
         self::$settingsCache = null;
     }
 
+    public static function appName(): string
+    {
+        $val = trim((string) self::setting('app_nama', ''));
+        if ($val === '') {
+            $val = trim((string) self::setting('app_name', ''));
+        }
+        return $val !== '' ? $val : (string) self::config('name', 'SIM-KEGIATAN PMI');
+    }
+
+    public static function orgName(): string
+    {
+        $val = trim((string) self::setting('app_instansi', ''));
+        return $val !== '' ? $val : 'Palang Merah Indonesia Provinsi Jawa Tengah';
+    }
+
     public static function logoUrl(): string
     {
         $custom = trim((string) self::setting('app_logo_path', ''));

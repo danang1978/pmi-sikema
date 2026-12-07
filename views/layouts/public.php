@@ -13,7 +13,7 @@ $navCurrent = function (string $target) use ($currentPath): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
-  <title><?= e($pageTitle ?? 'SIM-KEGIATAN PMI Jawa Tengah') ?></title>
+  <title><?= e($pageTitle ?? \App\Core\App::appName()) ?></title>
   <link rel="icon" href="<?= e(\App\Core\App::faviconUrl()) ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,8 +30,8 @@ $navCurrent = function (string $target) use ($currentPath): string {
       <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="<?= e(url('/')) ?>">
         <img src="<?= e(\App\Core\App::logoUrl()) ?>" alt="PMI" width="38" height="38" class="bg-white rounded-3 p-1 shadow-sm" style="object-fit:contain;">
         <span class="lh-sm">
-          <span class="d-block" style="font-size:1rem;">SIM-KEGIATAN PMI</span>
-          <small class="d-block fw-normal opacity-75" style="font-size:0.7rem;">Provinsi Jawa Tengah</small>
+          <span class="d-block" style="font-size:1rem;"><?= e(\App\Core\App::appName()) ?></span>
+          <small class="d-block fw-normal opacity-75" style="font-size:0.7rem;"><?= e(\App\Core\App::orgName()) ?></small>
         </span>
       </a>
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#pubNav" aria-label="Toggle navigasi">
@@ -74,7 +74,7 @@ $navCurrent = function (string $target) use ($currentPath): string {
   <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
     <div class="d-flex align-items-center gap-2">
       <img src="<?= e(\App\Core\App::logoUrl()) ?>" alt="PMI" width="24" height="24" style="object-fit:contain;">
-      <span class="fw-semibold text-dark">Palang Merah Indonesia Provinsi Jawa Tengah</span>
+      <span class="fw-semibold text-dark"><?= e(\App\Core\App::orgName()) ?></span>
     </div>
     <span>Sistem Informasi Manajemen Kegiatan Terintegrasi &copy; <?= date('Y') ?></span>
   </div>

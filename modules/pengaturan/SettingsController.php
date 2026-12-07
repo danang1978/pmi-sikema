@@ -159,7 +159,7 @@ class SettingsController extends Controller
         $channel = strtolower(trim((string) ($_POST['channel'] ?? '')));
         $target = trim((string) ($_POST['target'] ?? ''));
         $customMsg = trim((string) ($_POST['message'] ?? ''));
-        $appName = (string) App::setting('app_name', 'SIM-KEGIATAN PMI');
+        $appName = App::appName();
         $text = $customMsg !== ''
             ? $customMsg
             : "Uji coba notifikasi dari {$appName} pada " . date('d/m/Y H:i:s') . '. Koneksi berfungsi dengan baik.';

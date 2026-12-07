@@ -1,8 +1,8 @@
 <div class="card auth-card border-0">
   <div class="hero-pmi rounded-0 text-center py-4 px-3">
     <img src="<?= e(\App\Core\App::logoUrl()) ?>" alt="PMI" width="60" height="60" class="bg-white rounded-3 p-1 mb-2 shadow-sm" style="object-fit:contain;">
-    <h5 class="mb-0 fw-bold text-white">SIM-KEGIATAN PMI</h5>
-    <small class="opacity-90">Palang Merah Indonesia Provinsi Jawa Tengah</small>
+    <h5 class="mb-0 fw-bold text-white"><?= e(\App\Core\App::appName()) ?></h5>
+    <small class="opacity-90"><?= e(\App\Core\App::orgName()) ?></small>
   </div>
   <div class="card-body p-4 p-md-5 bg-white">
     <h6 class="fw-bold mb-1">Masuk ke Akun Anda</h6>

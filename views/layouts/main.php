@@ -11,7 +11,7 @@ $initials = strtoupper(mb_substr(trim($namaUser), 0, 2));
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
-  <title><?= e($pageTitle ?? 'SIM-KEGIATAN PMI') ?> — SIM-KEGIATAN PMI Prov. Jawa Tengah</title>
+  <title><?= e($pageTitle ?? \App\Core\App::appName()) ?> — <?= e(\App\Core\App::appName()) ?></title>
   <link rel="icon" href="<?= e(\App\Core\App::faviconUrl()) ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,8 +117,8 @@ $initials = strtoupper(mb_substr(trim($namaUser), 0, 2));
     </main>
 
     <footer class="px-4 py-2 border-top bg-white small text-muted d-flex flex-wrap justify-content-between gap-2 no-print">
-      <span>&copy; <?= date('Y') ?> Palang Merah Indonesia Provinsi Jawa Tengah</span>
-      <span>SIM-KEGIATAN PMI v1.0</span>
+      <span>&copy; <?= date('Y') ?> <?= e(\App\Core\App::orgName()) ?></span>
+      <span><?= e(\App\Core\App::appName()) ?> v1.0</span>
     </footer>
   </div>
 </div>
