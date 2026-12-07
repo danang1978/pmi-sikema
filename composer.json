@@ -15,7 +15,24 @@
             "App\\Models\\": "models/",
             "App\\Controllers\\": "controllers/",
             "App\\Middleware\\": "middleware/",
-            "App\\Modules\\": "modules/"
+            "App\\Modules\\Agenda\\": "modules/agenda/",
+            "App\\Modules\\Akomodasi\\": "modules/akomodasi/",
+            "App\\Modules\\Dashboard\\": "modules/dashboard/",
+            "App\\Modules\\Dokumen\\": "modules/dokumen/",
+            "App\\Modules\\Idcard\\": "modules/idcard/",
+            "App\\Modules\\Kegiatan\\": "modules/kegiatan/",
+            "App\\Modules\\Laporan\\": "modules/laporan/",
+            "App\\Modules\\Master\\": "modules/master/",
+            "App\\Modules\\Materi\\": "modules/materi/",
+            "App\\Modules\\Pendaftaran\\": "modules/pendaftaran/",
+            "App\\Modules\\Pengaturan\\": "modules/pengaturan/",
+            "App\\Modules\\Pengguna\\": "modules/pengguna/",
+            "App\\Modules\\Pengumuman\\": "modules/pengumuman/",
+            "App\\Modules\\Perlengkapan\\": "modules/perlengkapan/",
+            "App\\Modules\\Peserta\\": "modules/peserta/",
+            "App\\Modules\\Presensi\\": "modules/presensi/",
+            "App\\Modules\\Registrasi\\": "modules/registrasi/",
+            "App\\Modules\\Sertifikat\\": "modules/sertifikat/"
         }
     },
     "config": {

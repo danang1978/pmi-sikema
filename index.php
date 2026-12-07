@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+if (!is_file(__DIR__ . '/vendor/autoload.php')) {
+    http_response_code(500);
+    exit('Dependensi Composer (vendor/autoload.php) belum terpasang. Jalankan composer install terlebih dahulu.');
+}
+
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/core/Helpers.php';
 
@@ -37,10 +42,22 @@ if (PHP_SAPI === 'cli-server') {
     }
 }
 
-App::boot($appConfig, $dbConfig);
+try {
+    App::boot($appConfig, $dbConfig);
 
-$router = new Router();
-$registerRoutes = require __DIR__ . '/config/routes.php';
-$registerRoutes($router);
+    $router = new Router();
+    $registerRoutes = require __DIR__ . '/config/routes.php';
+    $registerRoutes($router);
 
-$router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['REQUEST_URI'] ?? '/');
+    $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['REQUEST_URI'] ?? '/');
+} catch (\Throwable $e) {
+    $logLine = sprintf("[%s] %s in %s:%d\n%s\n", date('Y-m-d H:i:s'), $e->getMessage(), $e->getFile(), $e->getLine(), $e->getTraceAsString());
+    @file_put_contents(__DIR__ . '/storage/logs/app_error.log', $logLine, FILE_APPEND);
+    error_log($logLine);
+    http_response_code(500);
+    if (!empty($appConfig['debug'])) {
+        echo '<pre>' . htmlspecialchars($logLine, ENT_QUOTES, 'UTF-8') . '</pre>';
+    } else {
+        echo 'Terjadi kesalahan server (500). Periksa storage/logs/app_error.log untuk detail.';
+    }
+}
