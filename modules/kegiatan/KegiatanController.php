@@ -94,59 +94,81 @@ class KegiatanController extends Controller
             redirect('/kegiatan/create', ['error' => $v->firstError()]);
         }
 
-        $slug = slugify(trim((string) ($_POST['slug'] ?: $_POST['nama_kegiatan'])));
+        $kode = strtoupper(trim((string) $_POST['kode_kegiatan']));
+        if (Database::fetchOne("SELECT id FROM kegiatan WHERE kode_kegiatan = ?", [$kode])) {
+            set_old_input($_POST);
+            redirect('/kegiatan/create', ['error' => "Kode kegiatan '{$kode}' sudah digunakan. Gunakan kode yang berbeda."]);
+        }
+
+        $slug = mb_substr(slugify(trim((string) ($_POST['slug'] ?: $_POST['nama_kegiatan']))), 0, 105);
+        if ($slug === '') {
+            $slug = 'kegiatan-' . date('YmdHis');
+        }
         if (Database::fetchOne("SELECT id FROM kegiatan WHERE slug = ?", [$slug])) {
             $slug .= '-' . date('Y') . '-' . random_int(10, 99);
         }
 
-        $logoPath = $this->uploadPublicImage('logo_file', 'kegiatan');
-        $bannerPath = $this->uploadPublicImage('banner_file', 'kegiatan');
-        $fotoLokasiPath = $this->uploadPublicImage('foto_lokasi_file', 'kegiatan');
+        try {
+            $logoPath = $this->uploadPublicImage('logo_file', 'kegiatan');
+            $bannerPath = $this->uploadPublicImage('banner_file', 'kegiatan');
+            $fotoLokasiPath = $this->uploadPublicImage('foto_lokasi_file', 'kegiatan');
+        } catch (\Throwable $e) {
+            set_old_input($_POST);
+            redirect('/kegiatan/create', ['error' => 'Gagal mengunggah gambar kegiatan: ' . $e->getMessage()]);
+        }
 
-        $kegId = Database::transaction(function () use ($slug, $logoPath, $bannerPath, $fotoLokasiPath) {
-            Database::execute(
-                "INSERT INTO kegiatan (
-                    kode_kegiatan, slug, nama_kegiatan, jenis_kegiatan, deskripsi, penyelenggara,
-                    logo_path, banner_path, foto_lokasi_path, tanggal_mulai, tanggal_selesai, lokasi, alamat,
-                    latitude, longitude, map_url,
-                    kuota_peserta, pendaftaran_mulai, pendaftaran_selesai, status,
-                    kontak_panitia, kontak_panitia_wa, kontak_panitia_email,
-                    tata_tertib, info_hotel, created_by
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                [
-                    strtoupper(trim($_POST['kode_kegiatan'])),
-                    $slug,
-                    trim($_POST['nama_kegiatan']),
-                    trim($_POST['jenis_kegiatan']),
-                    trim((string) ($_POST['deskripsi'] ?? '')),
-                    trim((string) ($_POST['penyelenggara'] ?? 'PMI Provinsi Jawa Tengah')),
-                    $logoPath,
-                    $bannerPath,
-                    $fotoLokasiPath,
-                    $_POST['tanggal_mulai'],
-                    $_POST['tanggal_selesai'],
-                    trim($_POST['lokasi']),
-                    trim((string) ($_POST['alamat'] ?? '')),
-                    ($_POST['latitude'] ?? '') !== '' ? (float) $_POST['latitude'] : null,
-                    ($_POST['longitude'] ?? '') !== '' ? (float) $_POST['longitude'] : null,
-                    trim((string) ($_POST['map_url'] ?? '')) ?: null,
-                    (int) ($_POST['kuota_peserta'] ?? 0),
-                    !empty($_POST['pendaftaran_mulai']) ? str_replace('T', ' ', $_POST['pendaftaran_mulai']) : null,
-                    !empty($_POST['pendaftaran_selesai']) ? str_replace('T', ' ', $_POST['pendaftaran_selesai']) : null,
-                    $_POST['status'] ?? 'draft',
-                    trim((string) ($_POST['kontak_panitia'] ?? '')),
-                    trim((string) ($_POST['kontak_panitia_wa'] ?? '')) ?: null,
-                    trim((string) ($_POST['kontak_panitia_email'] ?? '')) ?: null,
-                    trim((string) ($_POST['tata_tertib'] ?? '')),
-                    trim((string) ($_POST['info_hotel'] ?? '')),
-                    Auth::id(),
-                ]
-            );
-            $id = Database::lastInsertId();
-            $this->savePengaturan($id, $_POST);
-            AuditLogger::log('kegiatan', 'create', 'kegiatan', $id, null, ['nama_kegiatan' => $_POST['nama_kegiatan']], 'Membuat kegiatan baru', $id);
-            return $id;
-        });
+        $lat = $this->parseCoord($_POST['latitude'] ?? null, 90.0);
+        $lng = $this->parseCoord($_POST['longitude'] ?? null, 180.0);
+
+        try {
+            $kegId = Database::transaction(function () use ($kode, $slug, $logoPath, $bannerPath, $fotoLokasiPath, $lat, $lng) {
+                Database::execute(
+                    "INSERT INTO kegiatan (
+                        kode_kegiatan, slug, nama_kegiatan, jenis_kegiatan, deskripsi, penyelenggara,
+                        logo_path, banner_path, foto_lokasi_path, tanggal_mulai, tanggal_selesai, lokasi, alamat,
+                        latitude, longitude, map_url,
+                        kuota_peserta, pendaftaran_mulai, pendaftaran_selesai, status,
+                        kontak_panitia, kontak_panitia_wa, kontak_panitia_email,
+                        tata_tertib, info_hotel, created_by
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    [
+                        $kode,
+                        $slug,
+                        trim($_POST['nama_kegiatan']),
+                        trim($_POST['jenis_kegiatan']),
+                        trim((string) ($_POST['deskripsi'] ?? '')),
+                        trim((string) ($_POST['penyelenggara'] ?? 'PMI Provinsi Jawa Tengah')),
+                        $logoPath,
+                        $bannerPath,
+                        $fotoLokasiPath,
+                        $_POST['tanggal_mulai'],
+                        $_POST['tanggal_selesai'],
+                        trim($_POST['lokasi']),
+                        trim((string) ($_POST['alamat'] ?? '')),
+                        $lat,
+                        $lng,
+                        trim((string) ($_POST['map_url'] ?? '')) ?: null,
+                        max(0, (int) ($_POST['kuota_peserta'] ?? 0)),
+                        !empty($_POST['pendaftaran_mulai']) ? str_replace('T', ' ', $_POST['pendaftaran_mulai']) : null,
+                        !empty($_POST['pendaftaran_selesai']) ? str_replace('T', ' ', $_POST['pendaftaran_selesai']) : null,
+                        $_POST['status'] ?? 'draft',
+                        trim((string) ($_POST['kontak_panitia'] ?? '')),
+                        trim((string) ($_POST['kontak_panitia_wa'] ?? '')) ?: null,
+                        trim((string) ($_POST['kontak_panitia_email'] ?? '')) ?: null,
+                        trim((string) ($_POST['tata_tertib'] ?? '')),
+                        trim((string) ($_POST['info_hotel'] ?? '')),
+                        Auth::id(),
+                    ]
+                );
+                $id = Database::lastInsertId();
+                $this->savePengaturan($id, $_POST);
+                AuditLogger::log('kegiatan', 'create', 'kegiatan', $id, null, ['nama_kegiatan' => $_POST['nama_kegiatan']], 'Membuat kegiatan baru', $id);
+                return $id;
+            });
+        } catch (\Throwable $e) {
+            set_old_input($_POST);
+            redirect('/kegiatan/create', ['error' => 'Gagal menyimpan kegiatan: ' . $e->getMessage()]);
+        }
 
         $_SESSION['active_kegiatan_id'] = $kegId;
         redirect('/kegiatan', ['success' => 'Kegiatan baru berhasil dibuat.']);
@@ -179,51 +201,70 @@ class KegiatanController extends Controller
             redirect('/kegiatan', ['error' => 'Kegiatan tidak ditemukan.']);
         }
 
-        $logoPath = $this->uploadPublicImage('logo_file', 'kegiatan') ?: $old['logo_path'];
-        $bannerPath = $this->uploadPublicImage('banner_file', 'kegiatan') ?: $old['banner_path'];
-        $fotoLokasiPath = $this->uploadPublicImage('foto_lokasi_file', 'kegiatan') ?: ($old['foto_lokasi_path'] ?? null);
-        $slug = slugify(trim((string) ($_POST['slug'] ?: $old['slug'])));
+        $kode = strtoupper(trim((string) $_POST['kode_kegiatan']));
+        if (Database::fetchOne("SELECT id FROM kegiatan WHERE kode_kegiatan = ? AND id != ?", [$kode, $kegId])) {
+            redirect('/kegiatan/' . $kegId . '/edit', ['error' => "Kode kegiatan '{$kode}' sudah digunakan oleh kegiatan lain."]);
+        }
 
-        Database::transaction(function () use ($kegId, $old, $slug, $logoPath, $bannerPath, $fotoLokasiPath) {
-            Database::execute(
-                "UPDATE kegiatan SET
-                    kode_kegiatan = ?, slug = ?, nama_kegiatan = ?, jenis_kegiatan = ?, deskripsi = ?,
-                    penyelenggara = ?, logo_path = ?, banner_path = ?, foto_lokasi_path = ?, tanggal_mulai = ?, tanggal_selesai = ?,
-                    lokasi = ?, alamat = ?, latitude = ?, longitude = ?, map_url = ?, kuota_peserta = ?, pendaftaran_mulai = ?, pendaftaran_selesai = ?,
-                    status = ?, kontak_panitia = ?, kontak_panitia_wa = ?, kontak_panitia_email = ?, tata_tertib = ?, info_hotel = ?
-                 WHERE id = ?",
-                [
-                    strtoupper(trim($_POST['kode_kegiatan'])),
-                    $slug,
-                    trim($_POST['nama_kegiatan']),
-                    trim($_POST['jenis_kegiatan']),
-                    trim((string) ($_POST['deskripsi'] ?? '')),
-                    trim((string) ($_POST['penyelenggara'] ?? 'PMI Provinsi Jawa Tengah')),
-                    $logoPath,
-                    $bannerPath,
-                    $fotoLokasiPath,
-                    $_POST['tanggal_mulai'],
-                    $_POST['tanggal_selesai'],
-                    trim($_POST['lokasi']),
-                    trim((string) ($_POST['alamat'] ?? '')),
-                    ($_POST['latitude'] ?? '') !== '' ? (float) $_POST['latitude'] : null,
-                    ($_POST['longitude'] ?? '') !== '' ? (float) $_POST['longitude'] : null,
-                    trim((string) ($_POST['map_url'] ?? '')) ?: null,
-                    (int) ($_POST['kuota_peserta'] ?? 0),
-                    !empty($_POST['pendaftaran_mulai']) ? str_replace('T', ' ', $_POST['pendaftaran_mulai']) : null,
-                    !empty($_POST['pendaftaran_selesai']) ? str_replace('T', ' ', $_POST['pendaftaran_selesai']) : null,
-                    $_POST['status'] ?? $old['status'],
-                    trim((string) ($_POST['kontak_panitia'] ?? '')),
-                    trim((string) ($_POST['kontak_panitia_wa'] ?? '')) ?: null,
-                    trim((string) ($_POST['kontak_panitia_email'] ?? '')) ?: null,
-                    trim((string) ($_POST['tata_tertib'] ?? '')),
-                    trim((string) ($_POST['info_hotel'] ?? '')),
-                    $kegId,
-                ]
-            );
-            $this->savePengaturan($kegId, $_POST);
-            AuditLogger::log('kegiatan', 'update', 'kegiatan', $kegId, $old, ['nama_kegiatan' => $_POST['nama_kegiatan'], 'status' => $_POST['status']], 'Memperbarui kegiatan', $kegId);
-        });
+        try {
+            $logoPath = $this->uploadPublicImage('logo_file', 'kegiatan') ?: $old['logo_path'];
+            $bannerPath = $this->uploadPublicImage('banner_file', 'kegiatan') ?: $old['banner_path'];
+            $fotoLokasiPath = $this->uploadPublicImage('foto_lokasi_file', 'kegiatan') ?: ($old['foto_lokasi_path'] ?? null);
+        } catch (\Throwable $e) {
+            redirect('/kegiatan/' . $kegId . '/edit', ['error' => 'Gagal mengunggah gambar kegiatan: ' . $e->getMessage()]);
+        }
+
+        $slug = mb_substr(slugify(trim((string) ($_POST['slug'] ?: $old['slug']))), 0, 105) ?: $old['slug'];
+        if (Database::fetchOne("SELECT id FROM kegiatan WHERE slug = ? AND id != ?", [$slug, $kegId])) {
+            $slug .= '-' . $kegId;
+        }
+        $lat = $this->parseCoord($_POST['latitude'] ?? null, 90.0);
+        $lng = $this->parseCoord($_POST['longitude'] ?? null, 180.0);
+
+        try {
+            Database::transaction(function () use ($kegId, $old, $kode, $slug, $logoPath, $bannerPath, $fotoLokasiPath, $lat, $lng) {
+                Database::execute(
+                    "UPDATE kegiatan SET
+                        kode_kegiatan = ?, slug = ?, nama_kegiatan = ?, jenis_kegiatan = ?, deskripsi = ?,
+                        penyelenggara = ?, logo_path = ?, banner_path = ?, foto_lokasi_path = ?, tanggal_mulai = ?, tanggal_selesai = ?,
+                        lokasi = ?, alamat = ?, latitude = ?, longitude = ?, map_url = ?, kuota_peserta = ?, pendaftaran_mulai = ?, pendaftaran_selesai = ?,
+                        status = ?, kontak_panitia = ?, kontak_panitia_wa = ?, kontak_panitia_email = ?, tata_tertib = ?, info_hotel = ?
+                     WHERE id = ?",
+                    [
+                        $kode,
+                        $slug,
+                        trim($_POST['nama_kegiatan']),
+                        trim($_POST['jenis_kegiatan']),
+                        trim((string) ($_POST['deskripsi'] ?? '')),
+                        trim((string) ($_POST['penyelenggara'] ?? 'PMI Provinsi Jawa Tengah')),
+                        $logoPath,
+                        $bannerPath,
+                        $fotoLokasiPath,
+                        $_POST['tanggal_mulai'],
+                        $_POST['tanggal_selesai'],
+                        trim($_POST['lokasi']),
+                        trim((string) ($_POST['alamat'] ?? '')),
+                        $lat,
+                        $lng,
+                        trim((string) ($_POST['map_url'] ?? '')) ?: null,
+                        max(0, (int) ($_POST['kuota_peserta'] ?? 0)),
+                        !empty($_POST['pendaftaran_mulai']) ? str_replace('T', ' ', $_POST['pendaftaran_mulai']) : null,
+                        !empty($_POST['pendaftaran_selesai']) ? str_replace('T', ' ', $_POST['pendaftaran_selesai']) : null,
+                        $_POST['status'] ?? $old['status'],
+                        trim((string) ($_POST['kontak_panitia'] ?? '')),
+                        trim((string) ($_POST['kontak_panitia_wa'] ?? '')) ?: null,
+                        trim((string) ($_POST['kontak_panitia_email'] ?? '')) ?: null,
+                        trim((string) ($_POST['tata_tertib'] ?? '')),
+                        trim((string) ($_POST['info_hotel'] ?? '')),
+                        $kegId,
+                    ]
+                );
+                $this->savePengaturan($kegId, $_POST);
+                AuditLogger::log('kegiatan', 'update', 'kegiatan', $kegId, $old, ['nama_kegiatan' => $_POST['nama_kegiatan'], 'status' => $_POST['status'] ?? $old['status']], 'Memperbarui kegiatan', $kegId);
+            });
+        } catch (\Throwable $e) {
+            redirect('/kegiatan/' . $kegId . '/edit', ['error' => 'Gagal memperbarui kegiatan: ' . $e->getMessage()]);
+        }
 
         redirect('/kegiatan/' . $kegId . '/edit', ['success' => 'Data & pengaturan kegiatan berhasil diperbarui.']);
     }
@@ -304,17 +345,30 @@ class KegiatanController extends Controller
         }
     }
 
+    private function parseCoord(mixed $raw, float $maxAbs): ?float
+    {
+        $s = str_replace(',', '.', trim((string) $raw));
+        if ($s === '' || !is_numeric($s)) {
+            return null;
+        }
+        $val = (float) $s;
+        if (abs($val) > $maxAbs) {
+            return null;
+        }
+        return round($val, 7);
+    }
+
     private function uploadPublicImage(string $field, string $subdir): ?string
     {
-        if (empty($_FILES[$field]['tmp_name']) || $_FILES[$field]['error'] !== UPLOAD_ERR_OK) {
+        if (!isset($_FILES[$field]) || ($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
             return null;
         }
         $stored = FileStorageService::store(
             $_FILES[$field],
             $subdir,
-            FileStorageService::IMAGE_MIMES,
-            FileStorageService::IMAGE_EXTS,
-            3,
+            ['image/jpeg', 'image/png', 'image/webp'],
+            ['jpg', 'jpeg', 'png', 'webp'],
+            10,
             'public'
         );
         return $stored['stored_path'];

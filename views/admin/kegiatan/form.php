@@ -110,16 +110,16 @@ $cfg = fn(string $key, mixed $default = 1) => $isEdit ? ($pengaturan[$key] ?? $d
               <textarea name="tata_tertib" class="form-control form-control-sm" rows="2"><?= e($val('tata_tertib')) ?></textarea>
             </div>
             <div class="col-md-4">
-              <label class="form-label small fw-semibold">Logo Kegiatan (PNG/JPG)</label>
-              <input type="file" name="logo_file" accept="image/png,image/jpeg" class="form-control form-control-sm">
+              <label class="form-label small fw-semibold">Logo Kegiatan (PNG/JPG/WEBP, maks. 10 MB)</label>
+              <input type="file" name="logo_file" accept="image/png,image/jpeg,image/webp" class="form-control form-control-sm">
             </div>
             <div class="col-md-4">
-              <label class="form-label small fw-semibold">Banner / Carousel (PNG/JPG)</label>
-              <input type="file" name="banner_file" accept="image/png,image/jpeg" class="form-control form-control-sm">
+              <label class="form-label small fw-semibold">Banner / Carousel (PNG/JPG/WEBP, maks. 10 MB)</label>
+              <input type="file" name="banner_file" accept="image/png,image/jpeg,image/webp" class="form-control form-control-sm">
             </div>
             <div class="col-md-4">
-              <label class="form-label small fw-semibold">Foto Tempat / Venue (PNG/JPG)</label>
-              <input type="file" name="foto_lokasi_file" accept="image/png,image/jpeg" class="form-control form-control-sm">
+              <label class="form-label small fw-semibold">Foto Tempat / Venue (PNG/JPG/WEBP, maks. 10 MB)</label>
+              <input type="file" name="foto_lokasi_file" accept="image/png,image/jpeg,image/webp" class="form-control form-control-sm">
             </div>
           </div>
         </div>
